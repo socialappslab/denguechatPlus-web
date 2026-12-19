@@ -352,13 +352,14 @@ const EditInspectionDialog = ({
                 sm: 6,
               }}
             >
-              <FormInput
-                className="mt-2"
-                name="waterSourceOther"
-                disabled={!waterSourceTypesContainsOtherOption}
-                label={t('admin:visits.inspection.columns.waterSourceTypeOther')}
-                type="text"
-              />
+              {waterSourceTypesContainsOtherOption && (
+                <FormInput
+                  className="mt-2"
+                  name="waterSourceOther"
+                  label={t('admin:visits.inspection.columns.waterSourceTypeOther')}
+                  type="text"
+                />
+              )}
             </Grid>
             <Grid
               size={{
@@ -379,13 +380,14 @@ const EditInspectionDialog = ({
                 sm: 6,
               }}
             >
-              <FormInput
-                className="mt-2"
-                name="containerProtectionOther"
-                disabled={!containerProtectionsContainsOtherOption}
-                label={t('admin:visits.inspection.columns.containerProtectionOther')}
-                type="text"
-              />
+              {containerProtectionsContainsOtherOption && (
+                <FormInput
+                  className="mt-2"
+                  name="containerProtectionOther"
+                  label={t('admin:visits.inspection.columns.containerProtectionOther')}
+                  type="text"
+                />
+              )}
             </Grid>
             <Grid
               size={{
@@ -442,13 +444,14 @@ const EditInspectionDialog = ({
                 sm: 6,
               }}
             >
-              <FormInput
-                className="mt-2"
-                name="eliminationMethodTypeOther"
-                disabled={!eliminationMethodTypesContainsOtherOption}
-                label={t('admin:visits.inspection.columns.eliminationMethodTypeOther')}
-                type="text"
-              />
+              {eliminationMethodTypesContainsOtherOption && (
+                <FormInput
+                  className="mt-2"
+                  name="eliminationMethodTypeOther"
+                  label={t('admin:visits.inspection.columns.eliminationMethodTypeOther')}
+                  type="text"
+                />
+              )}
             </Grid>
           </Grid>
 
