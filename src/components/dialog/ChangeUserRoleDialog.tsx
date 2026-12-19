@@ -3,7 +3,6 @@ import { Box, Dialog, Grid } from '@mui/material';
 import useAxios from 'axios-hooks';
 import { deserialize, type ExistingDocumentObject } from 'jsonapi-fractal';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
 import { FormProvider, useForm, type SubmitHandler } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import useUpdateUser from '../../hooks/useUpdateUser';
@@ -14,7 +13,8 @@ import Button from '../../themed/button/Button';
 import FormInput from '../../themed/form-input/FormInput';
 import FormSelect from '../../themed/form-select/FormSelect';
 import Title from '../../themed/title/Title';
-import { convertToFormSelectOptions, extractAxiosErrorData, setPhone } from '../../util';
+import { extractAxiosErrorData, setPhone } from '../../util';
+import { roleLabel, sortRolesByRank } from '../../util/roles';
 
 export interface ChangeUserRoleDialogProps {
   open: boolean;
@@ -25,23 +25,19 @@ export interface ChangeUserRoleDialogProps {
 
 export function ChangeUserRoleDialog({ open, handleClose, updateTable, user }: ChangeUserRoleDialogProps) {
   const { t } = useTranslation(['register', 'errorCodes']);
+  const { t: tRoles } = useTranslation('translation');
   const rootElement = document.getElementById('root-app');
   const { loading, udpateUserMutation } = useUpdateUser(user.id);
   const { enqueueSnackbar } = useSnackbar();
-  const [roleOptions, setRoleOptions] = useState<FormSelectOption[]>([]);
 
   const [{ data: rolesData, loading: loadingRoles }] = useAxios<ExistingDocumentObject, unknown, ErrorResponse>({
-    url: '/roles?page[number]=1&page[size]=100&sort=name',
+    url: '/roles?page[number]=1&page[size]=100',
   });
 
-  useEffect(() => {
-    if (!rolesData) return;
-    const deserializedData = deserialize<Role>(rolesData);
-    if (Array.isArray(deserializedData)) {
-      const roles = convertToFormSelectOptions(deserializedData);
-      setRoleOptions(roles);
-    }
-  }, [rolesData]);
+  const roles = rolesData ? deserialize<Role>(rolesData) : [];
+  const roleOptions: FormSelectOption[] = Array.isArray(roles)
+    ? sortRolesByRank(roles).map((role) => ({ label: roleLabel(role.name, tRoles), value: String(role.id) }))
+    : [];
 
   const methods = useForm<ChangeUserRoleInputType>({
     defaultValues: {

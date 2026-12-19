@@ -146,5 +146,10 @@
     "about": "Sobre DengueChatPlus",
     "mosquito": "El Zancudo",
     "faqs": "Preguntas Frecuentes"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "facilitador": "Facilitador",
+    "brigadista": "Brigadista"
   }
 }
