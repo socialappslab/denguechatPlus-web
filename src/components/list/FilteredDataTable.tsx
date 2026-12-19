@@ -36,6 +36,10 @@ interface FilteredDataTableProps<T, M> extends Omit<DataTableProps<T>, 'rows'> {
   create?: () => ReactElement<any>;
   banner?: (props: BannerProps<M>) => ReactNode;
   searchable?: boolean;
+  /** Controls rendered next to the search, for filters that combine with it. */
+  extraFilters?: ReactNode;
+  /** Request params of `extraFilters`. Memoize it: a new object refetches from the first page. */
+  extraParams?: Record<string, string>;
 }
 
 interface FilterOptionsObject {
@@ -80,6 +84,8 @@ export default function FilteredDataTable<T, M = unknown>({
   create,
   banner,
   searchable = true,
+  extraFilters,
+  extraParams,
   ...otherDataTableProps
 }: FilteredDataTableProps<T, M>) {
   const { t } = useTranslation('translation');
@@ -121,7 +127,17 @@ export default function FilteredDataTable<T, M = unknown>({
     order: defaultSort ? defaultOrder : undefined,
   });
 
-  const [filter, setFilter] = useState<{ [key: string]: string }>({});
+  const [filter, setFilterState] = useState<{ [key: string]: string }>({});
+  const goToFirstPage = () => setPayload((prev) => ({ ...prev, 'page[number]': 1 }));
+  const setFilter = (newFilter: { [key: string]: string }) => {
+    setFilterState(newFilter);
+    goToFirstPage();
+  };
+  const [appliedExtraParams, setAppliedExtraParams] = useState(extraParams);
+  if (appliedExtraParams !== extraParams) {
+    setAppliedExtraParams(extraParams);
+    goToFirstPage();
+  }
   const [rows, setRows] = useState<T[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [meta, setMeta] = useState<M | null>(null);
@@ -131,6 +147,7 @@ export default function FilteredDataTable<T, M = unknown>({
     params: {
       ...payload,
       ...constructFilterObject(filter, selectFilterKeys),
+      ...extraParams,
     },
   });
 
@@ -382,6 +399,7 @@ export default function FilteredDataTable<T, M = unknown>({
               onClick={handleClear()}
             />
           </Grid>
+          {extraFilters}
           {create && <Grid>{create()}</Grid>}
         </Grid>
       )}
@@ -394,6 +412,7 @@ export default function FilteredDataTable<T, M = unknown>({
         headCells={headCells}
         pagination={{
           totalCount,
+          page: payload['page[number]'] - 1,
           handleChangePage,
         }}
         isLoading={loading}

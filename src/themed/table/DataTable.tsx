@@ -158,6 +158,8 @@ function DataTableHead<T>({
 
 export interface HandlePagination {
   totalCount: number;
+  /** Zero-based. When given, the owner controls the current page. */
+  page?: number;
   handleChangePage: (newPage: number, rowsPerPage: number) => void;
 }
 
@@ -187,7 +189,8 @@ export function DataTable<T>({
   const [visibleRows, setVisibleRows] = React.useState<T[]>(rows);
   const [order, setOrder] = React.useState<Order>('asc');
   const [orderBy, setOrderBy] = React.useState<Extract<keyof T, string> | undefined>();
-  const [page, setPage] = React.useState(0);
+  const [uncontrolledPage, setPage] = React.useState(0);
+  const page = pagination?.page ?? uncontrolledPage;
   const [rowsPerPage, setRowsPerPage] = React.useState<PageSizes>(DEFAULT_PAGE_SIZE);
 
   const renderValue = (row: T, headCell: HeadCell<T>): string | React.ReactNode => {

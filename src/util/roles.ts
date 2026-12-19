@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-const ROLES_BY_RANK = ['admin', 'facilitador', 'brigadista'] as const;
+export const ROLES_BY_RANK = ['admin', 'facilitador', 'brigadista'] as const;
 
 type KnownRole = (typeof ROLES_BY_RANK)[number];
 
