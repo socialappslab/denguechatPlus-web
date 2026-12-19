@@ -143,5 +143,10 @@
     "about": "Sobre o DengueChatPlus",
     "mosquito": "O Mosquito",
     "faqs": "Perguntas Frequentes"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "facilitador": "Facilitador",
+    "brigadista": "Brigadista"
   }
 }
