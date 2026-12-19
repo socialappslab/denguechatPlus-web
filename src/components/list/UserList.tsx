@@ -6,11 +6,12 @@ import {
   ManageAccountsOutlined as ManageAccountsOutlinedIcon,
 } from '@mui/icons-material';
 import { IconButton, Tooltip } from '@mui/material';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { USERS_DESTROY } from '@/constants/permissions';
 import useStateContext from '@/hooks/useStateContext';
+import { roleLabel, ROLES_BY_RANK } from '@/util/roles';
 import ProtectedView from '../../layout/ProtectedView';
 import { UserStatusValues, type IUser } from '../../schemas/auth';
 import type { HeadCell } from '../../themed/table/DataTable';
@@ -20,7 +21,7 @@ import DeleteUserDialog from '../dialog/DeleteUserDialog';
 import FilteredDataTable from './FilteredDataTable';
 import PendingUsersAlert from './PendingUsersAlert';
 
-const headCells: HeadCell<IUser>[] = [
+const baseHeadCells: HeadCell<IUser>[] = [
   {
     id: 'id',
     label: 'id',
@@ -56,6 +57,14 @@ const headCells: HeadCell<IUser>[] = [
     sortable: true,
   },
   {
+    id: 'role',
+    label: 'role',
+    filterable: true,
+    filterOptions: [...ROLES_BY_RANK],
+    filterAsArray: false,
+    sortable: false,
+  },
+  {
     id: 'status',
     label: 'status',
     type: 'enum',
@@ -87,6 +96,20 @@ export default function UserList() {
   const [openRolesDialog, setOpenRolesDialog] = useState<boolean>(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState<boolean>(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
+
+  const headCells = useMemo(
+    () =>
+      baseHeadCells.map((cell) =>
+        cell.id === 'role'
+          ? {
+              ...cell,
+              render: (row: IUser) => <>{roleLabel(row.role?.name ?? '', t)}</>,
+              filterOptionLabel: (name: string) => roleLabel(name, t),
+            }
+          : cell,
+      ),
+    [t],
+  );
 
   const handleClose = () => {
     setOpenStatusDialog(false);

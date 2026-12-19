@@ -121,7 +121,12 @@ export default function FilteredDataTable<T, M = unknown>({
     order: defaultSort ? defaultOrder : undefined,
   });
 
-  const [filter, setFilter] = useState<{ [key: string]: string }>({});
+  const [filter, setFilterState] = useState<{ [key: string]: string }>({});
+  const goToFirstPage = () => setPayload((prev) => ({ ...prev, 'page[number]': 1 }));
+  const setFilter = (newFilter: { [key: string]: string }) => {
+    setFilterState(newFilter);
+    goToFirstPage();
+  };
   const [rows, setRows] = useState<T[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [meta, setMeta] = useState<M | null>(null);
@@ -222,6 +227,7 @@ export default function FilteredDataTable<T, M = unknown>({
   };
 
   const filterOptionLabel = (option: string) => {
+    if (selectedHeadCell?.filterOptionLabel) return selectedHeadCell.filterOptionLabel(option);
     if (option === 'true') return t('yes');
     if (option === 'false') return t('no');
 
@@ -394,6 +400,7 @@ export default function FilteredDataTable<T, M = unknown>({
         headCells={headCells}
         pagination={{
           totalCount,
+          page: payload['page[number]'] - 1,
           handleChangePage,
         }}
         isLoading={loading}
