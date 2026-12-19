@@ -36,10 +36,6 @@ interface FilteredDataTableProps<T, M> extends Omit<DataTableProps<T>, 'rows'> {
   create?: () => ReactElement<any>;
   banner?: (props: BannerProps<M>) => ReactNode;
   searchable?: boolean;
-  /** Controls rendered next to the search, for filters that combine with it. */
-  extraFilters?: ReactNode;
-  /** Request params of `extraFilters`. Memoize it: a new object refetches from the first page. */
-  extraParams?: Record<string, string>;
 }
 
 interface FilterOptionsObject {
@@ -84,8 +80,6 @@ export default function FilteredDataTable<T, M = unknown>({
   create,
   banner,
   searchable = true,
-  extraFilters,
-  extraParams,
   ...otherDataTableProps
 }: FilteredDataTableProps<T, M>) {
   const { t } = useTranslation('translation');
@@ -133,11 +127,6 @@ export default function FilteredDataTable<T, M = unknown>({
     setFilterState(newFilter);
     goToFirstPage();
   };
-  const [appliedExtraParams, setAppliedExtraParams] = useState(extraParams);
-  if (appliedExtraParams !== extraParams) {
-    setAppliedExtraParams(extraParams);
-    goToFirstPage();
-  }
   const [rows, setRows] = useState<T[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
   const [meta, setMeta] = useState<M | null>(null);
@@ -147,7 +136,6 @@ export default function FilteredDataTable<T, M = unknown>({
     params: {
       ...payload,
       ...constructFilterObject(filter, selectFilterKeys),
-      ...extraParams,
     },
   });
 
@@ -239,6 +227,7 @@ export default function FilteredDataTable<T, M = unknown>({
   };
 
   const filterOptionLabel = (option: string) => {
+    if (selectedHeadCell?.filterOptionLabel) return selectedHeadCell.filterOptionLabel(option);
     if (option === 'true') return t('yes');
     if (option === 'false') return t('no');
 
@@ -399,7 +388,6 @@ export default function FilteredDataTable<T, M = unknown>({
               onClick={handleClear()}
             />
           </Grid>
-          {extraFilters}
           {create && <Grid>{create()}</Grid>}
         </Grid>
       )}

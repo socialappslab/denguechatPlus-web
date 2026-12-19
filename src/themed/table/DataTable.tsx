@@ -60,6 +60,8 @@ export interface HeadCell<T> {
   sortKey?: string;
   filterable?: boolean;
   filterOptions?: string[];
+  /** Label of a filter option. Defaults to the `options.<option>` translation. */
+  filterOptionLabel?: (option: string) => string;
   filterAsArray?: boolean;
   width?: number;
 }

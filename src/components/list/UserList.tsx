@@ -5,7 +5,7 @@ import {
   LockOpenOutlined as LockOpenOutlinedIcon,
   ManageAccountsOutlined as ManageAccountsOutlinedIcon,
 } from '@mui/icons-material';
-import { FormControl, Grid, IconButton, InputLabel, MenuItem, Select, Tooltip } from '@mui/material';
+import { IconButton, Tooltip } from '@mui/material';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -20,8 +20,6 @@ import ChangeUserRoleDialog from '../dialog/ChangeUserRoleDialog';
 import DeleteUserDialog from '../dialog/DeleteUserDialog';
 import FilteredDataTable from './FilteredDataTable';
 import PendingUsersAlert from './PendingUsersAlert';
-
-const ALL_ROLES = '';
 
 const baseHeadCells: HeadCell<IUser>[] = [
   {
@@ -61,6 +59,9 @@ const baseHeadCells: HeadCell<IUser>[] = [
   {
     id: 'role',
     label: 'role',
+    filterable: true,
+    filterOptions: [...ROLES_BY_RANK],
+    filterAsArray: false,
     sortable: false,
   },
   {
@@ -95,13 +96,17 @@ export default function UserList() {
   const [openRolesDialog, setOpenRolesDialog] = useState<boolean>(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState<boolean>(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
-  const [role, setRole] = useState(ALL_ROLES);
-  const roleParams = useMemo(() => (role === ALL_ROLES ? undefined : { 'filter[role]': role }), [role]);
 
   const headCells = useMemo(
     () =>
       baseHeadCells.map((cell) =>
-        cell.id === 'role' ? { ...cell, render: (row: IUser) => <>{roleLabel(row.role?.name ?? '', t)}</> } : cell,
+        cell.id === 'role'
+          ? {
+              ...cell,
+              render: (row: IUser) => <>{roleLabel(row.role?.name ?? '', t)}</>,
+              filterOptionLabel: (name: string) => roleLabel(name, t),
+            }
+          : cell,
       ),
     [t],
   );
@@ -193,32 +198,6 @@ export default function UserList() {
         title={t('menu.users')}
         subtitle={t('menu.descriptions.users')}
         actions={actions}
-        extraParams={roleParams}
-        extraFilters={
-          <Grid size={{ xs: 12, sm: 3 }}>
-            <FormControl fullWidth variant="outlined">
-              <InputLabel id="label-role-filter" shrink>
-                {t('columns.role')}
-              </InputLabel>
-              <Select
-                variant="outlined"
-                labelId="label-role-filter"
-                label={t('columns.role')}
-                value={role}
-                displayEmpty
-                notched
-                onChange={(event) => setRole(event.target.value)}
-              >
-                <MenuItem value={ALL_ROLES}>{t('options.all')}</MenuItem>
-                {ROLES_BY_RANK.map((name) => (
-                  <MenuItem key={name} value={name}>
-                    {roleLabel(name, t)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-        }
         banner={({ meta, applyFilter }) => (
           <ProtectedView hasPermission={['users-users_confirm_account']}>
             <PendingUsersAlert count={meta.pending_count} onSeePending={() => applyFilter('status', 'pending')} />
