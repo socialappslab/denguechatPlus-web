@@ -40,6 +40,7 @@ import CreateSuccessPage from '../pages/auth/CreateSuccess';
 import LoadUser from '../pages/loader/LoadUser';
 import Loader from '../themed/loader/Loader';
 import ProtectedRoute from './ProtectedRoute';
+import { VISITS_BULK_UPLOAD } from '@/constants/permissions';
 import UploadVisitsPage from '@/pages/upload-visits/UploadVisitsPage';
 import UploadVisitsSuccessPage from '@/pages/upload-visits/UploadVisitsSuccessPage';
 
@@ -101,7 +102,7 @@ const router = createBrowserRouter([
   {
     path: 'upload-visits',
     element: (
-      <ProtectedRoute>
+      <ProtectedRoute requiredPermission={VISITS_BULK_UPLOAD}>
         <PageLayout>
           <Outlet />
         </PageLayout>
